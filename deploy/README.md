@@ -84,12 +84,8 @@ Use o `APP_USERNAME` e `APP_PASSWORD` que você definiu no passo 2.
 Seus dados (transações, categorias, comprovantes salvos) ficam em pastas
 especiais fora do container — elas **não são apagadas** quando você atualiza.
 
-### Automático (padrão)
-
-O `docker-compose.yml` deste guia já vem com o serviço `updater`. A cada 6
-horas ele confere se o GitHub publicou uma imagem nova e, se sim, baixa e
-reinicia só o app. Toda atualização do branch `main` gera uma imagem nova
-automaticamente, então não precisa fazer nada.
+O app não se atualiza sozinho: você escolhe quando instalar uma versão
+nova. Toda atualização do branch `main` publica uma imagem nova no GitHub.
 
 ### Pela interface do ZimaOS
 

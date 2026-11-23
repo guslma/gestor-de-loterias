@@ -48,7 +48,7 @@ React + TypeScript + Vite + Tailwind (frontend) · Express + TypeScript (backend
 - `database/migrations/` — schema do Postgres (SQL puro)
 - `assets/` — arquivos-fonte de design (ícones)
 - `docs/` — notas de arquitetura
-- `deploy/` — compose oficial para instalação via imagem do GitHub (ZimaOS/CasaOS), com atualização automática
+- `deploy/` — compose oficial para instalação via imagem do GitHub (ZimaOS/CasaOS)
 
 ## Licença
 
