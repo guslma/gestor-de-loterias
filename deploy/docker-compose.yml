@@ -14,13 +14,14 @@ services:
       APP_JWT_SECRET: TROQUE_ESTA_CHAVE_SECRETA
       SESSION_VERSION: 1
       STORAGE_ENCRYPTION_KEY: TROQUE_ESTA_CHAVE_CRIPTOGRAFIA
-      # Leitura dos comprovantes por foto: com a chave da Groq (grátis em
-      # https://console.groq.com/keys) a leitura leva ~1s. Sem ela, o app usa
-      # o Ollama abaixo.
-      GROQ_API_KEY: ""
+      # Leitura dos comprovantes por foto (~1s). Crie a chave grátis em
+      # https://console.groq.com/keys e cole aqui.
+      GROQ_API_KEY: COLE_SUA_CHAVE_DA_GROQ
       GROQ_MODEL: qwen/qwen3.8-27b
-      OLLAMA_URL: http://192.168.1.10:11434
-      OLLAMA_MODEL: gemma4:31b-cloud
+      # Alternativa sem a Groq: apague GROQ_API_KEY e aponte para um Ollama
+      # com modelo de visão. Num servidor sem placa de vídeo leva minutos.
+      # OLLAMA_URL: http://192.168.1.10:11434
+      # OLLAMA_MODEL: gemma4:e4b
       # Só necessário se você expõe o app via um reverse proxy que roda em
       # --network host na frente do container (ex.: cloudflared do Cloudflare
       # Tunnel). Coloque o IP do host na LAN. Sem isso, o app só confia em
