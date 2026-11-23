@@ -22,7 +22,9 @@ Monorepo com frontend e backend separados, comunicando via HTTP/JSON.
   AES-256-GCM antes de ir para o disco (`backend/src/lib/receipt-storage.ts`),
   e só são servidas pela API (`/api/receipts/files/:uuid`). A leitura dos
   dados do comprovante (valor, data, beneficiário, categoria) é feita por um
-  modelo com visão no Ollama (`backend/src/lib/receipt-extraction.ts`).
+  modelo com visão na Groq (`GROQ_API_KEY`) ou, sem chave, no Ollama
+  (`backend/src/lib/receipt-extraction.ts`). O código de barras lido só é
+  aceito se os dígitos verificadores conferirem (`backend/src/lib/barcode.ts`).
 - **Import de planilhas**: parser de balanço anual em
   `backend/src/lib/import-balanco.ts`, exposto via `POST /api/import`
   (`?dryRun=true` para pré-visualizar antes de gravar).
