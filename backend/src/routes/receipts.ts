@@ -3,7 +3,7 @@ import multer from "multer"
 import crypto from "crypto"
 import { pool } from "../db"
 import { loadCategoryContext, resolveReceiptCategory } from "../lib/category-history"
-import { extractReceiptDataServer } from "../lib/receipt-extraction"
+import { ReceiptRateLimitError, extractReceiptDataServer } from "../lib/receipt-extraction"
 import { loadReceiptFile, loadReceiptThumbnail, saveReceipt } from "../lib/receipt-storage"
 import { logger } from "../lib/logger"
 
@@ -88,6 +88,15 @@ router.post("/extract", (req, res) => {
         categoryReason: suggestion.reason,
       })
     } catch (error) {
+      if (error instanceof ReceiptRateLimitError) {
+        const minutes = Math.ceil(error.retryAfterSeconds / 60)
+        res.setHeader("Retry-After", String(error.retryAfterSeconds))
+        return res.status(429).json({
+          error: `Limite de leituras automáticas atingido. Tente de novo em ${
+            minutes <= 1 ? "1 minuto" : `${minutes} minutos`
+          } ou preencha os dados manualmente`,
+        })
+      }
       logger.error({ error }, "Erro ao extrair dados do comprovante")
       res.status(502).json({ error: "Não foi possível ler os dados do comprovante" })
     }

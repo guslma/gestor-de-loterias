@@ -43,9 +43,12 @@ export function ReceiptCapture({ onExtracted, onFileSelected, existingPhotoUrl }
       }
     } catch (error) {
       console.error("Erro ao ler comprovante:", error)
+      const message = error instanceof Error ? error.message : ""
       toast({
         title: "Aviso",
-        description: "Não foi possível ler a foto automaticamente, preencha os dados manualmente",
+        description: message.startsWith("Limite de leituras")
+          ? message
+          : "Não foi possível ler a foto automaticamente, preencha os dados manualmente",
         variant: "destructive",
       })
     } finally {
