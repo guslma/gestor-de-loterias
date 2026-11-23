@@ -36,6 +36,5 @@ Monorepo com frontend e backend separados, comunicando via HTTP/JSON.
   - `docker-compose.dev.yml` — ambiente de desenvolvimento com hot-reload
     (containers separados de frontend e backend, volumes montados).
   - `deploy/` — formato específico para instalação oficial no ZimaOS/CasaOS
-    (bind mounts em `/DATA/AppData/...`, porta `4783`, metadados `x-casaos`
-    e o serviço `updater`, que atualiza o app a cada 6 horas). Ver
-    `deploy/README.md`.
+    (bind mounts em `/DATA/AppData/...`, porta `4783` e metadados
+    `x-casaos`). Ver `deploy/README.md`.
