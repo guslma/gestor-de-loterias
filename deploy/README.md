@@ -30,7 +30,8 @@ Você **precisa** trocar estes valores:
 | `SESSION_VERSION` | Deixe como `1`. Se algum dia quiser invalidar todas as sessões, incremente para `2` |
 | `STORAGE_ENCRYPTION_KEY` | Chave para criptografar fotos de comprovante em disco. Gere com: `openssl rand -base64 32` |
 | `SENHA_FORTE_AQUI` (na `DATABASE_URL` e no `POSTGRES_PASSWORD`) | A senha do banco de dados (pode ser qualquer senha forte) |
-| `GROQ_API_KEY` | Chave da Groq para ler os comprovantes por foto. Crie de graça em [console.groq.com/keys](https://console.groq.com/keys). Sem ela, a leitura usa o Ollama de `OLLAMA_URL` |
+| `ANTHROPIC_API_KEY` | Chave da Claude (Anthropic) para ler os comprovantes por foto. Crie em [console.anthropic.com](https://console.anthropic.com/). Tem prioridade sobre a Groq |
+| `GROQ_API_KEY` | Chave da Groq, usada só se `ANTHROPIC_API_KEY` estiver vazia. Crie de graça em [console.groq.com/keys](https://console.groq.com/keys). Sem as duas, a leitura usa o Ollama de `OLLAMA_URL` |
 
 > ⚠️ **Importante:** Se não trocar essas senhas, qualquer pessoa que acessar
 > seu servidor poderá ver seus dados financeiros.
@@ -195,8 +196,8 @@ fazer nada. Se quiser usar um ícone personalizado, edite a linha `icon:` no
 |---|---|---|
 | App reinicia sem parar | Permissão da pasta do Postgres | Rode o `chown -R 70:70` do passo 3 |
 | Tela de login não aparece | Variáveis de ambiente não configuradas | Edite o app no ZimaOS e adicione `APP_USERNAME`, `APP_PASSWORD`, `APP_JWT_SECRET` |
-| Leitura do comprovante não funciona | Chave da Groq errada ou revogada (ou, sem chave, Ollama desligado/IP errado) | Confira `GROQ_API_KEY` no compose; sem chave, verifique o Ollama e `OLLAMA_URL` |
-| "Limite de leituras automáticas atingido" | O plano gratuito da Groq aceita poucos comprovantes por minuto (e ~1.000 por dia) | Espere um minuto, ou preencha à mão |
+| Leitura do comprovante não funciona | Chave da Claude errada ou sem saldo (ou, sem chaves, Ollama desligado/IP errado) | Confira `ANTHROPIC_API_KEY` no compose; sem ela, confira `GROQ_API_KEY`; sem as duas, verifique o Ollama e `OLLAMA_URL` |
+| "Limite de leituras automáticas atingido" | Limite de uso do provedor de visão atingido (no plano gratuito da Groq, poucos comprovantes por minuto e ~100 por dia para o modelo atual) | Espere um minuto, ou preencha à mão |
 | "Muitas tentativas de login" | Errou a senha 5 vezes em 1 minuto | Espere 1 minuto e tente novamente |
 | Fotos de comprovante não carregam | Chave de criptografia foi alterada | Se trocou `STORAGE_ENCRYPTION_KEY` ou `APP_JWT_SECRET`, as fotos antigas não podem ser descriptografadas. Restaure a chave anterior |
 | Erro ao fazer upload de foto | Imagem muito grande ou formato não suportado | O app aceita JPEG, PNG e WebP até 10MB. Tire a foto numa resolução normal do celular |

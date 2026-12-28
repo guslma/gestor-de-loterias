@@ -3,8 +3,10 @@ import { z } from "zod"
 import { isValidBarcode, normalizeBarcode } from "./barcode"
 import type { CategoryContext } from "./category-history"
 
-// Com GROQ_API_KEY definida, a leitura é feita na Groq (rápida, na nuvem);
-// sem ela, num servidor Ollama (local ou cloud).
+// Ordem de escolha: com ANTHROPIC_API_KEY definida, a leitura é feita na Claude;
+// sem ela, com GROQ_API_KEY, na Groq; sem nenhuma, num servidor Ollama (local ou cloud).
+const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY?.trim() || null
+const CLAUDE_MODEL = process.env.CLAUDE_MODEL ?? "claude-sonnet-5-6"
 const GROQ_API_KEY = process.env.GROQ_API_KEY?.trim() || null
 const GROQ_MODEL = process.env.GROQ_MODEL ?? "qwen/qwen3.8-27b"
 const OLLAMA_URL = process.env.OLLAMA_URL ?? "http://localhost:11434"
@@ -18,6 +20,7 @@ const MAX_IMAGE_DIMENSION = 2000
 // ~2.500). Esperas curtas acontecem quando se lê vários seguidos: o app espera
 // e tenta de novo; esperas maiores viram aviso para o usuário.
 const GROQ_MAX_WAIT_SECONDS = 30
+const CLAUDE_MAX_WAIT_SECONDS = 30
 const REQUEST_TIMEOUT_MS = 90_000
 
 export class ReceiptRateLimitError extends Error {
@@ -161,6 +164,52 @@ async function interpretWithGroq(apiKey: string, imageBase64: string, prompt: st
   }
 }
 
+// A Claude lê a imagem (JPEG, já normalizada por toJpegBase64) e devolve o JSON
+// como texto. Segue a mesma regra de espera da Groq para limite de uso.
+async function interpretWithClaude(apiKey: string, imageBase64: string, prompt: string): Promise<LlmResult> {
+  const body = JSON.stringify({
+    model: CLAUDE_MODEL,
+    max_tokens: 1024,
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "image", source: { type: "base64", media_type: "image/jpeg", data: imageBase64 } },
+          { type: "text", text: prompt },
+        ],
+      },
+    ],
+  })
+
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+      },
+      body,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    })
+
+    if (response.status === 429) {
+      const wait = Math.ceil(Number(response.headers.get("retry-after")) || CLAUDE_MAX_WAIT_SECONDS)
+      if (attempt >= 2 || wait > CLAUDE_MAX_WAIT_SECONDS) throw new ReceiptRateLimitError(wait)
+      await sleep((wait + 1) * 1000)
+      continue
+    }
+    if (!response.ok) {
+      const detail = (await response.text()).slice(0, 300)
+      throw new Error(`Erro ao consultar a Claude: ${response.status} ${detail}`)
+    }
+
+    const data = (await response.json()) as { content?: { type: string; text?: string }[] }
+    const text = data.content?.find((block) => block.type === "text")?.text ?? ""
+    return parseLlmJson(text)
+  }
+}
+
 async function interpretWithOllama(imageBase64: string, prompt: string): Promise<LlmResult> {
   const response = await fetch(`${OLLAMA_URL}/api/generate`, {
     method: "POST",
@@ -176,9 +225,11 @@ async function interpretWithOllama(imageBase64: string, prompt: string): Promise
 export async function extractReceiptDataServer(buffer: Buffer, context: CategoryContext): Promise<ReceiptExtraction> {
   const image = await toJpegBase64(buffer)
   const prompt = buildPrompt(context)
-  const llmResult = GROQ_API_KEY
-    ? await interpretWithGroq(GROQ_API_KEY, image, prompt)
-    : await interpretWithOllama(image, prompt)
+  const llmResult = ANTHROPIC_API_KEY
+    ? await interpretWithClaude(ANTHROPIC_API_KEY, image, prompt)
+    : GROQ_API_KEY
+      ? await interpretWithGroq(GROQ_API_KEY, image, prompt)
+      : await interpretWithOllama(image, prompt)
   const barcode = normalizeBarcode(llmResult.barcode)
   return {
     amountGuess: llmResult.amount,
