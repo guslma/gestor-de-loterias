@@ -170,7 +170,6 @@ async function interpretWithClaude(apiKey: string, imageBase64: string, prompt: 
   const body = JSON.stringify({
     model: CLAUDE_MODEL,
     max_tokens: 1024,
-    temperature: 0,
     messages: [
       {
         role: "user",
