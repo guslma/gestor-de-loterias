@@ -14,11 +14,15 @@ services:
       APP_JWT_SECRET: TROQUE_ESTA_CHAVE_SECRETA
       SESSION_VERSION: 1
       STORAGE_ENCRYPTION_KEY: TROQUE_ESTA_CHAVE_CRIPTOGRAFIA
-      # Leitura dos comprovantes por foto (~1s). Crie a chave grátis em
-      # https://console.groq.com/keys e cole aqui.
+      # Leitura dos comprovantes por foto com a Claude. Crie a chave em
+      # https://console.anthropic.com/ e cole aqui (ou apague a linha).
+      ANTHROPIC_API_KEY: COLE_SUA_CHAVE_DA_ANTHROPIC
+      CLAUDE_MODEL: claude-sonnet-5-6
+      # Alternativa com a Groq (usada só se ANTHROPIC_API_KEY estiver vazia).
+      # Crie a chave grátis em https://console.groq.com/keys.
       GROQ_API_KEY: COLE_SUA_CHAVE_DA_GROQ
       GROQ_MODEL: qwen/qwen3.8-27b
-      # Alternativa sem a Groq: apague GROQ_API_KEY e aponte para um Ollama
+      # Sem nenhuma chave: apague GROQ_API_KEY e aponte para um Ollama
       # com modelo de visão. Num servidor sem placa de vídeo leva minutos.
       # OLLAMA_URL: http://192.168.1.10:11434
       # OLLAMA_MODEL: gemma4:e4b
